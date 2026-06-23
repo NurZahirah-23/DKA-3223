@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exampedia - Bank Soalan & Skema Kilat (SVM/DVM)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Plus Jakarta Sans untuk rupa moden & premium) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        mint: {
+                            50: '#f0faf6',
+                            100: '#dbf5e9',
+                            200: '#b7ebd3',
+                            300: '#83dbb3',
+                            400: '#4bc590',
+                            500: '#10b981', // Emerald/Mint hibrid yang terang
+                            600: '#059669', // Warna butang utama
+                            700: '#047857', // Hover utama
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22', // Sangat sesuai untuk latar gelap premium
+                        },
+                        slate: {
+                            850: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar untuk nampak kemas */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        /* Chat bubble animation */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        .dot-1 { animation: pulse-dot 1s infinite 0.1s; }
+        .dot-2 { animation: pulse-dot 1s infinite 0.2s; }
+        .dot-3 { animation: pulse-dot 1s infinite 0.3s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100 pb-20 md:pb-0">
+
+    <!-- Header / Navigasi -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 dark:bg-slate-900/80 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <a href="#" onclick="showSection('home')" class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="bg-mint-600 text-white p-2 rounded-xl shadow-md shadow-mint-600/10 flex items-center justify-center">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-mint-600 to-mint-500 bg-clip-text text-transparent">Exampedia</span>
+                    <span class="text-[9px] block font-semibold text-slate-400 tracking-wider uppercase -mt-1" id="navSubtitle">VOKASIONAL KV</span>
+                </div>
+            </a>
+
+            <!-- Search bar cepat (Desktop) -->
+            <div class="hidden md:flex items-center flex-1 max-w-xs lg:max-w-md mx-4 relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3"></i>
+                <input type="text" id="globalSearch" oninput="handleSearch(this.value)" placeholder="Cari kod atau nama subjek... (cth: DFC2013)" class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 rounded-full border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 focus:bg-white dark:focus:bg-slate-850 transition-all">
+            </div>
+
+            <!-- Peranan & Tema & Tambah Butang -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                <!-- Dropdown Pilih Peranan -->
+                <div class="relative">
+                    <button onclick="toggleRoleDropdown()" id="roleSelectorBtn" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition-all border border-slate-200 dark:border-slate-700">
+                        <span id="activeRoleIcon">🎓</span>
+                        <span id="activeRoleText">Pelajar</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3 text-slate-500"></i>
+                    </button>
+                    <!-- Dropdown Options -->
+                    <div id="roleDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden z-50">
+                        <button onclick="setRole('student')" class="w-full px-4 py-3 text-left text-xs font-bold flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors">
+                            <span class="text-base">🎓</span>
+                            <div>
+                                <p class="font-extrabold text-slate-900 dark:text-slate-100">Pelajar KV</p>
+                                <p class="text-[10px] text-slate-400 font-normal">SVM / DVM Dashboard</p>
+                            </div>
+                        </button>
+                        <button onclick="setRole('teacher')" class="w-full px-4 py-3 text-left text-xs font-bold flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors border-t border-slate-100 dark:border-slate-700">
+                            <span class="text-base">👨‍🏫</span>
+                            <div>
+                                <p class="font-extrabold text-slate-900 dark:text-slate-100">Pensyarah (Guru)</p>
+                                <p class="text-[10px] text-slate-400 font-normal">Kuasa Penuh Editor</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Butang Tambah Subjek (Hanya nampak / aktif untuk Teacher) -->
+                <button id="addSubjectHeaderBtn" onclick="openAddSubjectModal()" class="hidden items-center gap-1.5 bg-mint-600 hover:bg-mint-700 text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-mint-600/10 hover:shadow-mint-600/20 active:scale-95 transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Tambah Subjek</span>
+                </button>
+
+                <!-- Tukar Tema -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Tukar Tema">
+                    <i data-lucide="sun" id="theme-icon-light" class="w-4.5 h-4.5 hidden"></i>
+                    <i data-lucide="moon" id="theme-icon-dark" class="w-4.5 h-4.5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ALERT BOX (Custom Notification) -->
+        <div id="customAlert" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 px-5 py-4 rounded-2xl shadow-xl max-w-md transform transition-all duration-300 translate-y-10 opacity-0">
+            <span id="alertIcon" class="p-1 bg-mint-500 text-white rounded-full flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4"></i>
+            </span>
+            <p id="alertMessage" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- 1. HALAMAN UTAMA (HOME) -->
+        <section id="section-home" class="space-y-8 animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-mint-950 via-slate-900 to-slate-950 rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-xl border border-mint-900/40">
+                <!-- Hiasan Grafik Latar Belakang -->
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-mint-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute right-1/3 -top-20 w-48 h-48 bg-teal-500/10 rounded-full blur-2xl"></div>
+
+                <div class="max-w-2xl relative z-10 space-y-4">
+                    <div class="inline-flex items-center gap-1.5 bg-mint-500/20 text-mint-300 border border-mint-400/20 px-3 py-1 rounded-full text-[11px] font-semibold" id="heroBadge">
+                        <span class="w-2 h-2 rounded-full bg-mint-400 animate-pulse"></span>
+                        Mod Pelajar • SVM / DVM Terbuka
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight" id="heroTitle">
+                        Exampedia Kurikulum Vokasional
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed" id="heroDesc">
+                        Portal rujukan sehenti untuk soalan exam, skema jawapan kilat, nota padat, dan Course Outline rasmi khusus bagi pelajar SVM & DVM Komputer.
+                    </p>
+                    
+                    <!-- Search Bar untuk Mobile -->
+                    <div class="relative md:hidden pt-2">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3 top-5"></i>
+                        <input type="text" id="mobileSearch" oninput="handleSearch(this.value)" placeholder="Cari kod atau nama subjek..." class="w-full pl-11 pr-4 py-3 bg-white/10 border border-white/10 rounded-2xl text-white placeholder-slate-400 focus:outline-none focus:bg-white/20 focus:border-mint-400 transition-all text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERINTAH PELAJAR (ALIRAN & SEMESTER SELECTION) -->
+            <div id="studentControlPanel" class="bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 p-5 rounded-3xl shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-extrabold text-base flex items-center gap-2">
+                            <span class="text-lg">🎯</span> Tetapan Laluan Akademik Pelajar
+                        </h3>
+                        <p class="text-xs text-slate-400">Suaikan tahap program vokasional anda untuk tapis subjek yang sepadan.</p>
+                    </div>
+                    
+                    <!-- Aliran/Program Selector (SVM/DVM) -->
+                    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-fit self-start">
+                        <button onclick="setStudentProgram('SVM')" id="prog-SVM" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                            SVM (Sijil)
+                        </button>
+                        <button onclick="setStudentProgram('DVM')" id="prog-DVM" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                            DVM (Diploma)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Semester Selector -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">Pilih Semester Pengajian</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="semesterButtonsGrid">
+                        <button onclick="setStudentSemester(1)" id="sem-1" class="px-4 py-3 rounded-2xl text-xs font-extrabold text-center border transition-all">
+                            Semester 1
+                        </button>
+                        <button onclick="setStudentSemester(2)" id="sem-2" class="px-4 py-3 rounded-2xl text-xs font-extrabold text-center border transition-all">
+                            Semester 2
+                        </button>
+                        <button onclick="setStudentSemester(3)" id="sem-3" class="px-4 py-3 rounded-2xl text-xs font-extrabold text-center border transition-all">
+                            Semester 3
+                        </button>
+                        <button onclick="setStudentSemester(4)" id="sem-4" class="px-4 py-3 rounded-2xl text-xs font-extrabold text-center border transition-all">
+                            Semester 4
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BANNER DINAMIK UNTUK DVM (FYP & OJT INFO) -->
+                <div id="dvmDynamicBanner" class="hidden animate-fade-in p-4.5 rounded-2xl border flex items-start gap-3">
+                    <div class="text-2xl mt-0.5" id="dvmBannerEmoji">🚀</div>
+                    <div class="space-y-1 flex-1">
+                        <h4 class="font-extrabold text-xs tracking-wide uppercase" id="dvmBannerTitle">INFO DVM SEMESTER 3</h4>
+                        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300" id="dvmBannerDesc">Maklumat fasa pengajian diploma vokasional komputer.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KAWASAN MAKLUMAT PENSYARAH (Hanya nampak untuk Pensyarah) -->
+            <div id="teacherWelcomePanel" class="hidden bg-mint-50 dark:bg-mint-950/20 border border-mint-200 dark:border-mint-900/40 p-5 rounded-3xl space-y-3 animate-fade-in">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👨‍🏫</span>
+                    <div>
+                        <h3 class="font-extrabold text-sm text-mint-900 dark:text-mint-400">Panel Kuasa Pensyarah</h3>
+                        <p class="text-xs text-mint-700/80 dark:text-mint-300/80">Anda kini mempunyai kuasa untuk mendaftarkan modul/subjek baru, memuat naik soalan past-year, skema rasmi, nota ringkas, serta <strong>Course Outline (Rangka Kursus)</strong>.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button onclick="openAddSubjectModal()" class="bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Daftar Subjek Baru
+                    </button>
+                    <span class="text-xs text-mint-500 flex items-center gap-1 self-center pl-2">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i> Klik pada mana-mana subjek di bawah untuk mula memuat naik bahan.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Grid Subjek -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold tracking-tight" id="subjectGridTitle">Senarai Subjek Komputer</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" id="subjectGridSubtitle">Pilih subjek untuk melihat bahan rujukan.</p>
+                    </div>
+                    <span id="subjekCount" class="text-xs bg-slate-200 dark:bg-slate-800 px-2.5 py-1 rounded-full font-bold">0 Subjek</span>
+                </div>
+
+                <!-- Kad Subjek Grid -->
+                <div id="subjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dynamic Content -->
+                </div>
+                
+                <!-- Keadaan Carian Kosong -->
+                <div id="noResults" class="hidden py-16 text-center space-y-3">
+                    <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                        <i data-lucide="folder-search" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Subjek Tidak Dijumpai</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Silibus/subjek untuk tapis pengajian semasa ini masih kosong atau tiada padanan carian.</p>
+                    <button onclick="handleNoResultAction()" id="noResultBtn" class="mt-2 text-sm bg-mint-600 hover:bg-mint-700 text-white px-4 py-2 rounded-xl font-medium transition-colors">Tambah Kod Baru</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN BUTIRAN SUBJEK (SUBJECT VIEW) -->
+        <section id="section-subject" class="hidden space-y-6 animate-fade-in">
+            <!-- Breadcrumbs / Back & Edit Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <button onclick="showSection('home')" class="flex items-center gap-2 text-sm font-semibold text-mint-600 dark:text-mint-400 hover:underline">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Kembali ke Senarai
+                </button>
+                
+                <div class="flex items-center gap-3">
+                    <!-- Guru Edit Subjek Button -->
+                    <button id="teacherEditSubjectBtn" onclick="openEditSubjectModal()" class="hidden items-center gap-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+                        <i data-lucide="edit" class="w-3.5 h-3.5 text-mint-600"></i>
+                        <span>Edit Maklumat Subjek</span>
+                    </button>
+                    <span class="text-xs text-slate-400" id="lastUpdated">Kemaskini: Baru sahaja</span>
+                </div>
+            </div>
+
+            <!-- Info Subjek Header Card -->
+            <div class="bg-white dark:bg-slate-850 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-1.5 bg-mint-50 dark:bg-mint-950/40 text-mint-600 dark:text-mint-400 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider" id="viewSubjectCode">
+                        DFC2013
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="viewSubjectName">Pembangunan Laman Web</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400" id="viewSubjectDesc">Silibus mengenai asas HTML, CSS, JavaScript dan integrasi pangkalan data.</p>
+                </div>
+
+                <!-- Stats Ringkas -->
+                <div class="flex gap-4 border-t pt-4 md:border-t-0 md:pt-0 border-slate-100 dark:border-slate-800">
+                    <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 rounded-2xl text-center min-w-[80px]">
+                        <span class="block text-2xl font-black text-mint-600 dark:text-mint-400" id="countPapers">0</span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Kertas</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 rounded-2xl text-center min-w-[80px]">
+                        <span class="block text-2xl font-black text-teal-500" id="countCheatsheets">0</span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Nota</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Susunan Fail & Borang Muat Naik (Grid Layout) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kiri: Senarai Fail Ikut Kategori (2 Col di Desktop) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Tab Kategori Semakan -->
+                    <div class="flex overflow-x-auto whitespace-nowrap border-b border-slate-200 dark:border-slate-800 scrollbar-none pb-0.5">
+                        <button onclick="switchCategoryTab('all')" id="tab-all" class="px-4 py-2.5 text-sm font-bold border-b-2 border-mint-600 text-mint-600 dark:text-mint-400 dark:border-mint-400 transition-colors">Semua Bahan</button>
+                        <button onclick="switchCategoryTab('soalan')" id="tab-soalan" class="px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-100 transition-colors">Soalan Exam</button>
+                        <button onclick="switchCategoryTab('skema')" id="tab-skema" class="px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-100 transition-colors">Skema Jawapan</button>
+                        <button onclick="switchCategoryTab('nota')" id="tab-nota" class="px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-100 transition-colors">Nota / Cheat Sheet</button>
+                        <button onclick="switchCategoryTab('outline')" id="tab-outline" class="px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-100 transition-colors flex items-center gap-1">
+                            Course Outline
+                            <span class="bg-mint-100 dark:bg-mint-950/50 text-mint-600 dark:text-mint-400 text-[10px] px-1.5 py-0.5 rounded-full font-bold">Modul</span>
+                        </button>
+                    </div>
+
+                    <!-- Tempat Senarai Fail -->
+                    <div id="fileListContainer" class="space-y-4">
+                        <!-- Dynamic File List -->
+                    </div>
+                </div>
+
+                <!-- Kanan: Upload Fail Mudah (1 Col di Desktop) -->
+                <div class="space-y-6">
+                    <div id="uploadCardContainer" class="bg-white dark:bg-slate-850 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <div>
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i data-lucide="cloud-upload" class="w-5 h-5 id-header-icon text-mint-600 dark:text-mint-400"></i>
+                                <span id="uploadCardTitle">Muat Naik Bahan</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="uploadCardDesc">Kongsi kertas soalan, skema rujukan, nota kelas, atau Course Outline di sini.</p>
+                        </div>
+
+                        <!-- Drag and Drop Zone -->
+                        <div id="dropzone" 
+                             class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-mint-500 dark:hover:border-mint-400 rounded-2xl p-6 text-center cursor-pointer transition-colors relative bg-slate-50 dark:bg-slate-800/20 group">
+                            
+                            <input type="file" id="fileInput" class="hidden" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                            
+                            <div class="space-y-3 pointer-events-none" id="dropzone-prompt">
+                                <div class="w-12 h-12 rounded-full bg-mint-50 dark:bg-mint-950/40 text-mint-600 dark:text-mint-400 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+                                    <i data-lucide="upload" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold">Drag & Drop fail anda di sini</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">atau klik untuk pilih fail (PDF, JPEG, PNG)</p>
+                                </div>
+                            </div>
+
+                            <!-- Paparan Fail Dah Dipilih -->
+                            <div class="hidden space-y-3" id="dropzone-file-selected">
+                                <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-500 flex items-center justify-center mx-auto">
+                                    <i data-lucide="file-check" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold truncate max-w-[200px] mx-auto" id="selectedFileName">Nama_Fail.pdf</p>
+                                    <p class="text-[10px] text-slate-400" id="selectedFileSize">0 KB</p>
+                                </div>
+                                <button onclick="cancelSelectedFile(event)" class="text-[10px] font-bold text-rose-500 hover:underline">Batal</button>
+                            </div>
+                        </div>
+
+                        <!-- Borang Tambahan Upload (Menggunakan Kohort) -->
+                        <div class="space-y-3" id="uploadFormDetails">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Nama / Tajuk Rujukan</label>
+                                <input type="text" id="uploadTitle" placeholder="cth: Kertas Akhir Disember 2025" class="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Jenis Bahan</label>
+                                    <select id="uploadType" class="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all cursor-pointer">
+                                        <option value="soalan">Kertas Soalan</option>
+                                        <option value="skema">Skema Jawapan</option>
+                                        <option value="nota">Nota / Cheat Sheet</option>
+                                        <option value="outline" id="optCourseOutline">Course Outline</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Kohort</label>
+                                    <input type="text" id="uploadCohort" placeholder="cth: K2024" class="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all">
+                                </div>
+                            </div>
+
+                            <button onclick="submitUpload()" class="w-full bg-mint-600 hover:bg-mint-700 text-white py-2.5 rounded-xl text-xs font-bold shadow-md shadow-mint-600/15 hover:shadow-mint-600/25 active:scale-98 transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                Hantar Fail Sekarang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tips Menjawab & Etika Komuniti -->
+                    <div class="bg-gradient-to-br from-mint-50 to-teal-50 dark:from-mint-950/20 dark:to-teal-950/10 p-5 rounded-3xl border border-mint-100 dark:border-mint-900/30">
+                        <h4 class="font-bold text-xs text-mint-800 dark:text-mint-400 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            Peringatan Komuniti
+                        </h4>
+                        <ul class="text-xs text-mint-700 dark:text-mint-300 space-y-1.5 list-disc pl-4">
+                            <li>Pastikan fail tiada maklumat sulit pensyarah atau butiran peribadi sensitif.</li>
+                            <li>Format fail yang disarankan adalah PDF untuk kebolehbacaan optimum.</li>
+                            <li>Sumbangan ikhlas daripada pelajar dan guru mempercepat kecemerlangan akademik bersama.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FLOATING CHAT BOT WIDGET (KPDman AI) -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 pointer-events-none">
+        
+        <!-- Chat Window Panel -->
+        <div id="kpdmanChatWindow" class="hidden pointer-events-auto w-[92vw] sm:w-[380px] h-[480px] bg-white dark:bg-slate-850 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 transform translate-y-4 opacity-0">
+            <!-- Header Chat -->
+            <div class="bg-mint-600 text-white p-4 flex items-center justify-between shadow-md">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center relative">
+                        <i data-lucide="bot" class="w-5.5 h-5.5 text-white"></i>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-mint-400 border-2 border-mint-600 rounded-full"></span>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm tracking-tight">KPDman AI Bot</h4>
+                        <p class="text-[10px] text-mint-200 flex items-center gap-1">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-mint-400 animate-pulse"></span>
+                            Penasihat Vokasional Pintar
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="requestClearChatHistory()" class="p-1.5 hover:bg-white/10 rounded-lg text-mint-200 hover:text-white transition-colors" title="Kosongkan Sembang">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="toggleKpdmanChat()" class="p-1.5 hover:bg-white/10 rounded-lg text-mint-200 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="kpdmanChatBody" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 dark:bg-slate-900/50">
+                <!-- Mesej Aluan KPDman -->
+                <div class="flex items-start gap-2.5 max-w-[85%]">
+                    <div class="w-7 h-7 rounded-lg bg-mint-100 dark:bg-mint-950 text-mint-600 dark:text-mint-400 flex items-center justify-center flex-shrink-0 text-xs">
+                        🤖
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none border border-slate-200/60 dark:border-slate-700/50 text-xs shadow-sm leading-relaxed">
+                        Selamat sejahtera! Saya <strong>KPDman</strong>, bot pintar anda. Ada apa-apa yang saya boleh bantu mengenai silibus SVM, DVM, panduan FYP, OJT atau soalan teknikal hari ini?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator (Hidden by default) -->
+            <div id="kpdmanTypingIndicator" class="hidden px-4 py-2 bg-slate-50 dark:bg-slate-900/50 flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 font-medium">KPDman sedang menaip</span>
+                <span class="flex gap-1">
+                    <span class="w-1 h-1 bg-slate-400 rounded-full dot-1"></span>
+                    <span class="w-1 h-1 bg-slate-400 rounded-full dot-2"></span>
+                    <span class="w-1 h-1 bg-slate-400 rounded-full dot-3"></span>
+                </span>
+            </div>
+
+            <!-- Quick Suggestions (Chips) -->
+            <div class="px-3 py-2 bg-slate-100/50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800/80 flex gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none">
+                <button onclick="askKpdmanQuick('Apa itu FYP?')" class="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-mint-50 dark:hover:bg-mint-950/40 hover:text-mint-600 dark:hover:text-mint-400 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    🚀 Info FYP
+                </button>
+                <button onclick="askKpdmanQuick('Bila kena mula OJT?')" class="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-mint-50 dark:hover:bg-mint-950/40 hover:text-mint-600 dark:hover:text-mint-400 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    💼 Taklimat OJT
+                </button>
+                <button onclick="askKpdmanQuick('Tips lulus subjek komputer')" class="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-mint-50 dark:hover:bg-mint-950/40 hover:text-mint-600 dark:hover:text-mint-400 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    📝 Tips Exam
+                </button>
+                <button onclick="askKpdmanQuick('Beza SVM dan DVM')" class="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-mint-50 dark:hover:bg-mint-950/40 hover:text-mint-600 dark:hover:text-mint-400 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    🎓 SVM vs DVM
+                </button>
+            </div>
+
+            <!-- Chat Input Area -->
+            <form onsubmit="handleKpdmanSend(event)" class="p-3 bg-white dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                <input type="text" id="kpdmanInput" placeholder="Tanya KPDman di sini..." class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-mint-500/20 focus:border-mint-500 dark:focus:border-mint-400 text-slate-800 dark:text-slate-100">
+                <button type="submit" class="bg-mint-600 hover:bg-mint-700 text-white p-2.5 rounded-xl transition-all shadow-md shadow-mint-600/10 active:scale-95 flex items-center justify-center">
+                    <i data-lucide="send" class="w-4.5 h-4.5"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Floating Button Trigger KPDman -->
+        <button onclick="toggleKpdmanChat()" class="pointer-events-auto bg-mint-600 hover:bg-mint-700 active:scale-95 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center group relative transition-transform" id="kpdmanFab">
+            <!-- Icon Bot & Notification badge -->
+            <i data-lucide="message-square" id="kpdmanFabIcon" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+            <span class="absolute -top-1 -right-1 bg-mint-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full animate-bounce">KPDman</span>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div>
+                <p class="text-sm font-semibold">&copy; 2026 Exampedia. Diusahakan bersama komuniti komputer.</p>
+                <p class="text-xs text-slate-400 mt-1">Platform rujukan kurikulum vokasional sains komputer KV & Kolej Vokasional.</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <a href="#" onclick="showSection('home')" class="hover:text-mint-500">Laman Utama</a>
+                <span>&bull;</span>
+                <a href="#" onclick="requestDemoReset()" class="hover:text-rose-500">Set Semula Demo Data</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL & DIALOG SYSTEM ================= -->
+
+    <!-- REUSABLE CUSTOM SYSTEM DIALOG (Tiada confirm() / alert() pelayar) -->
+    <div id="customConfirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-850 rounded-3xl max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-scale-up">
+            <div class="flex items-center gap-3">
+                <div class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 p-2.5 rounded-full flex-shrink-0">
+                    <i data-lucide="help-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="font-extrabold text-base">Pengesahan Diperlukan</h3>
+                    <p id="confirmModalMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Adakah anda pasti untuk meneruskan tindakan ini?</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 justify-end pt-2">
+                <button onclick="closeCustomConfirm(false)" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Batal</button>
+                <button onclick="closeCustomConfirm(true)" id="confirmModalConfirmBtn" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-rose-600/15 active:scale-95 transition-all">Ya, Padam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MODAL TAMBAH SUBJEK BARU -->
+    <div id="addSubjectModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-850 rounded-3xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 animate-scale-up">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-mint-100 dark:bg-mint-950/40 text-mint-600 dark:text-mint-400 p-2 rounded-xl">
+                        <i data-lucide="book-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg">Tambah Subjek Baru</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Daftarkan subjek komputer yang belum ada.</p>
+                    </div>
+                </div>
+                <button onclick="closeAddSubjectModal()" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Kod Subjek <span class="text-rose-500">*</span></label>
+                    <input type="text" id="newSubjectCode" placeholder="cth: DFT3023" class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all uppercase font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Nama Subjek <span class="text-rose-500">*</span></label>
+                    <input type="text" id="newSubjectName" placeholder="cth: Object-Oriented Programming" class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Penerangan Ringkas</label>
+                    <textarea id="newSubjectDesc" rows="2" placeholder="Sebutkan silibus ringkas atau topik utama subjek ini..." class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Aliran <span class="text-rose-500">*</span></label>
+                        <select id="newSubjectProgram" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="SVM">SVM</option>
+                            <option value="DVM">DVM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Semester <span class="text-rose-500">*</span></label>
+                        <select id="newSubjectSemester" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butang Tindakan -->
+            <div class="flex items-center gap-3 justify-end pt-2">
+                <button onclick="closeAddSubjectModal()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Batal</button>
+                <button onclick="submitNewSubject()" class="bg-mint-600 hover:bg-mint-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-mint-600/10 active:scale-95 transition-all">
+                    Daftar Subjek
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3B. MODAL EDIT SUBJEK (GURU KAWALAN) -->
+    <div id="editSubjectModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-850 rounded-3xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 animate-scale-up">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 p-2 rounded-xl">
+                        <i data-lucide="edit" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg">Kemaskini Subjek</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Ubah konfigurasi maklumat subjek.</p>
+                    </div>
+                </div>
+                <button onclick="closeEditSubjectModal()" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Kod Subjek <span class="text-rose-500">*</span></label>
+                    <input type="text" id="editSubjectCode" class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all uppercase font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Nama Subjek <span class="text-rose-500">*</span></label>
+                    <input type="text" id="editSubjectName" class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Penerangan Ringkas</label>
+                    <textarea id="editSubjectDesc" rows="2" class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-transparent focus:outline-none focus:border-mint-500 dark:focus:border-mint-400 transition-all text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Aliran <span class="text-rose-500">*</span></label>
+                        <select id="editSubjectProgram" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="SVM">SVM</option>
+                            <option value="DVM">DVM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Semester <span class="text-rose-500">*</span></label>
+                        <select id="editSubjectSemester" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butang Tindakan -->
+            <div class="flex items-center gap-3 justify-end pt-2">
+                <button onclick="closeEditSubjectModal()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">Batal</button>
+                <button onclick="submitEditSubject()" class="bg-mint-600 hover:bg-mint-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-mint-600/10 active:scale-95 transition-all">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL PREVIEW FAIL (SIMULATOR PDF) -->
+    <div id="filePreviewModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-850 rounded-3xl max-w-4xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-scale-up">
+            <!-- Header Preview -->
+            <div class="p-4 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="previewFileIcon" class="p-2 rounded-lg bg-mint-50 text-mint-600 dark:bg-mint-950 dark:text-mint-400">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 id="previewTitle" class="font-extrabold text-sm truncate max-w-[250px] sm:max-w-md">Kertas Soalan Disember 2024</h3>
+                        <p id="previewSubtitle" class="text-[10px] text-slate-400">Memuatkan simulator pratonton fail...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="downloadBtn" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Muat Turun</span>
+                    </button>
+                    <button onclick="closePreviewModal()" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body Simulator Kertas PDF -->
+            <div class="p-6 md:p-10 bg-slate-100 dark:bg-slate-900 overflow-y-auto max-h-[70vh]">
+                <!-- Simulator Kertas Soalan Fizikal / Skema / Nota -->
+                <div id="pdfSheet" class="bg-white text-slate-950 max-w-2xl mx-auto p-8 md:p-12 shadow-lg border border-slate-200 rounded-sm relative aspect-[1/1.414] min-h-[500px]">
+                    <!-- Kepala Universiti Simulator -->
+                    <div class="text-center space-y-2 border-b-2 border-double border-slate-900 pb-6 mb-8">
+                        <div class="flex items-center justify-center gap-1 font-bold text-lg uppercase tracking-widest text-mint-700">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            EXAMPEDIA ACADEMY
+                        </div>
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-500">DIPLOMA TEKNOLOGI MAKLUMAT (KOMPUTERAN)</h4>
+                        <h3 id="sheetSubject" class="text-xs font-extrabold tracking-wider uppercase mt-1">DFC2013: PEMBANGUNAN LAMAN WEB</h3>
+                    </div>
+
+                    <!-- Butiran Peperiksaan Peperiksaan (Kohort) -->
+                    <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs border border-slate-300 p-4 rounded-md mb-8 bg-slate-50">
+                        <div><strong class="text-slate-500">KURSUS/MODUL:</strong> <span id="sheetCode" class="font-semibold">DFC2013</span></div>
+                        <div><strong class="text-slate-500">MASA:</strong> <span class="font-semibold">2 JAM 30 MINIT</span></div>
+                        <div><strong class="text-slate-500">KOHORT:</strong> <span id="sheetCohort" class="font-semibold">K2024</span></div>
+                        <div><strong class="text-slate-500">BAHAN:</strong> <span id="sheetType" class="font-semibold uppercase text-mint-600">SOALAN AKHIR</span></div>
+                    </div>
+
+                    <!-- Isi Kandungan Simulator (Bergantung kepada Jenis Fail) -->
+                    <div class="space-y-6 text-sm" id="sheetBodyContent">
+                        <!-- Content injected dynamically -->
+                    </div>
+
+                    <!-- Watermark di belakang -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03]">
+                        <span class="text-9xl font-black rotate-45 tracking-widest text-mint-950">EXAMPEDIA</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Preview -->
+            <div class="p-3 bg-slate-50 dark:bg-slate-800 text-center text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-200 dark:border-slate-700">
+                Pendedahan: Ini ialah paparan dokumen interaktif simulasi berkualiti tinggi yang dijanakan terus oleh Exampedia.
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic Aplikasi -->
+    <script>
+        // DATA SET CONTOH DEFAULT (Menggunakan kohort)
+        const DEFAULT_SUBJECTS = [
+            {
+                id: 'sub-1',
+                code: 'DFC2013',
+                name: 'Pembangunan Laman Web',
+                program: 'DVM',
+                semester: 1,
+                desc: 'Mendedahkan konsep pengaturcaraan hadapan (frontend) meliputi struktur HTML5, gaya reka bentuk CSS3, interaktiviti JavaScript dan integrasi data.',
+                files: [
+                    {
+                        id: 'file-1-1',
+                        title: 'Kertas Soalan Akhir Peperiksaan Kohort K2024',
+                        type: 'soalan',
+                        session: 'K2024',
+                        date: '12 Dis 2024',
+                        uploader: 'Farhan_WebDev',
+                        size: '1.4 MB',
+                        simContent: `
+                            <div class="space-y-4 font-serif">
+                                <h5 class="font-bold underline uppercase">BAHAGIAN A (SOALAN STRUKTUR)</h5>
+                                <p class="font-bold">Soalan 1 (a)</p>
+                                <p class="italic text-slate-700 pl-4">Terangkan fungsi tag <code class="bg-slate-100 text-rose-600 px-1 font-mono">&lt;meta name="viewport"&gt;</code> dalam pembangunan laman web responsif.</p>
+                                <p class="text-xs text-slate-400 pl-4">[Markah: 5 Markah]</p>
+
+                                <p class="font-bold mt-4">Soalan 1 (b)</p>
+                                <p class="italic text-slate-700 pl-4">Bina kod HTML5 yang mengandungi struktur borang pendaftaran dengan input nama, emel, dan butang hantar.</p>
+                                <p class="text-xs text-slate-400 pl-4">[Markah: 15 Markah]</p>
+                            </div>
+                        `
+                    },
+                    {
+                        id: 'file-1-2',
+                        title: 'Skema Jawapan Komuniti (Skor A) Kohort K2024',
+                        type: 'skema',
+                        session: 'K2024',
+                        date: '15 Dis 2024',
+                        uploader: 'CheAmir_Dev',
+                        size: '850 KB',
+                        simContent: `
+                            <div class="space-y-4 font-serif text-slate-800">
+                                <h5 class="font-bold text-emerald-700 underline uppercase">SKEMA JAWAPAN CADANGAN (SKOR CEPAT A)</h5>
+                                
+                                <p class="font-bold">Jawapan 1 (a)</p>
+                                <div class="bg-emerald-50/50 p-3 rounded border border-emerald-100 text-xs leading-relaxed pl-4">
+                                    Tag <code class="font-mono bg-white px-1">&lt;meta name="viewport"&gt;</code> digunakan untuk mengawal paparan laman web pada skrin peranti yang berbeza saiz (mudah alih, tablet, desktop). Atribut <code class="font-mono bg-white px-1">width=device-width</code> menetapkan lebar halaman mengikut lebar peranti, manakala <code class="font-mono bg-white px-1">initial-scale=1.0</code> menentukan tahap zoom permulaan apabila halaman dibuka.
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: 'file-1-3',
+                        title: 'Course Outline Rasmi 2024',
+                        type: 'outline',
+                        session: 'K2024',
+                        date: '01 Nov 2024',
+                        uploader: 'Pensyarah_Web',
+                        size: '420 KB',
+                        simContent: `
+                            <div class="space-y-4">
+                                <h5 class="font-bold text-mint-700 underline uppercase text-center">RANGKA KURSUS (COURSE OUTLINE)</h5>
+                                <p class="text-xs text-slate-600"><strong>Minggu 1-4:</strong> Pengenalan kepada HTML5 Semantic Elements & SEO asas.</p>
+                                <p class="text-xs text-slate-600"><strong>Minggu 5-8:</strong> Rekabentuk Responsif menggunakan CSS grid/flexbox dan kerangka Tailwind.</p>
+                                <p class="text-xs text-slate-600"><strong>Minggu 9-12:</strong> JavaScript DOM Manipulation, JSON, dan pengurusan peristiwa.</p>
+                                <p class="text-xs text-slate-600"><strong>Minggu 13-14:</strong> Projek Praktikal Berpasukan & Pembentangan Web Portfolio.</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'sub-2',
+                code: 'DFT3023',
+                name: 'Pangkalan Data & SQL',
+                program: 'DVM',
+                semester: 2,
+                desc: 'Mempelajari struktur reka bentuk pangkalan data hubungan (RDBMS), Normalisasi (1NF, 2NF, 3NF), serta penguasaan arahan sintaks MySQL.',
+                files: [
+                    {
+                        id: 'file-2-1',
+                        title: 'Soalan Akhir Kohort K2023',
+                        type: 'soalan',
+                        session: 'K2023',
+                        date: '20 Jun 2024',
+                        uploader: 'DatabaseMaster',
+                        size: '1.2 MB',
+                        simContent: `
+                            <div class="space-y-4 font-serif">
+                                <h5 class="font-bold underline uppercase">BAHAGIAN A (SOALAN SQL)</h5>
+                                <p class="font-bold">Soalan 1</p>
+                                <p class="italic text-slate-700 pl-4">Berdasarkan jadual <code class="bg-slate-100 px-1 font-mono">Pelajar(ID, Nama, Kursus, Tarikh_Daftar)</code>, tulis satu arahan query SQL untuk memaparkan senarai nama pelajar yang mendaftar selepas tahun 2023.</p>
+                                <p class="text-xs text-slate-400 pl-4">[Markah: 10 Markah]</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: 'sub-3',
+                code: 'DFC3013',
+                name: 'Sistem Operasi (OS)',
+                program: 'DVM',
+                semester: 3,
+                desc: 'Asas proses komputer, pengurusan memori (paging & virtual memory), penjadualan CPU (SJF, Round Robin), dan penggunaan asas Linux Shell Command.',
+                files: []
+            },
+            {
+                id: 'sub-4',
+                code: 'DFT3124',
+                name: 'Pengaturcaraan Java',
+                program: 'DVM',
+                semester: 4,
+                desc: 'Pemahaman konsep Berorientasikan Objek (OOP) seperti Kelas, Warisan (Inheritance), Polimorfisme, dan Pengendalian Ralat (Exception Handling).',
+                files: []
+            },
+            {
+                id: 'sub-5',
+                code: 'KSK1012',
+                name: 'Pengenalan Sistem Komputer',
+                program: 'SVM',
+                semester: 1,
+                desc: 'Modul asas untuk pelajar SVM memahami struktur fizikal, peranti storan, komponen motherboard, dan sistem binari komputer.',
+                files: []
+            },
+            {
+                id: 'sub-6',
+                code: 'KSK2023',
+                name: 'Asas Pemasangan Rangkaian',
+                program: 'SVM',
+                semester: 2,
+                desc: 'Kemahiran praktikal memasang kabel LAN (CAT5e/6), konfigurasi penghala (Router), suis (Switch), serta perkongsian pencetak rangkaian.',
+                files: []
+            }
+        ];
+
+        // State Global Aplikasi
+        let appSubjects = [...DEFAULT_SUBJECTS];
+        
+        // Pilihan Peranan & Status Pengajian Pelajar
+        let currentUserRole = 'student'; // 'student' | 'teacher'
+        let studentProgram = 'DVM';     // 'SVM' | 'DVM'
+        let studentSemester = 1;        // 1 | 2 | 3 | 4
+
+        let activeSubjectId = null;
+        let activeCategoryTab = 'all';
+        let currentSearchQuery = '';
+
+        // Simpan fail sementara yang ditarik untuk dimuat naik
+        let selectedFileToUpload = null;
+
+        // Custom Confirm Dialog State
+        let confirmCallback = null;
+
+        // Inisialisasi awal apabila DOM sedia
+        window.onload = function() {
+            // Ambil data dari LocalStorage jika ada untuk simulasi berterusan
+            const savedData = localStorage.getItem('exampedia_data');
+            if (savedData) {
+                try {
+                    appSubjects = JSON.parse(savedData);
+                } catch(e) {
+                    appSubjects = [...DEFAULT_SUBJECTS];
+                }
+            }
+
+            // Ambil data peranan yang disimpan (jika ada)
+            const savedRole = localStorage.getItem('exampedia_role');
+            if (savedRole) currentUserRole = savedRole;
+
+            const savedProg = localStorage.getItem('exampedia_student_program');
+            if (savedProg) studentProgram = savedProg;
+
+            const savedSem = localStorage.getItem('exampedia_student_semester');
+            if (savedSem) studentSemester = parseInt(savedSem, 10);
+
+            // Selaraskan UI peranan semasa bermula
+            applyRoleUI();
+            setupDragAndDrop();
+            
+            // Inisialisasi ikon Lucide
+            lucide.createIcons();
+        };
+
+        // Simpan data ke local storage simulasi
+        function saveData() {
+            localStorage.setItem('exampedia_data', JSON.stringify(appSubjects));
+        }
+
+        // TUKAR PERANAN & SIMPAN STATE
+        function toggleRoleDropdown() {
+            const dropdown = document.getElementById('roleDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function setRole(role) {
+            currentUserRole = role;
+            localStorage.setItem('exampedia_role', role);
+            document.getElementById('roleDropdown').classList.add('hidden');
+            
+            applyRoleUI();
+            
+            showAlert('Peranan Ditukar', `Anda kini mengakses sebagai ${role === 'teacher' ? 'Pensyarah' : 'Pelajar'}`, 'success');
+        }
+
+        function applyRoleUI() {
+            // Kemaskini Butang Pilihan Peranan di Header
+            const btnText = document.getElementById('activeRoleText');
+            const btnIcon = document.getElementById('activeRoleIcon');
+            const navSubtitle = document.getElementById('navSubtitle');
+            const addSubjectHeaderBtn = document.getElementById('addSubjectHeaderBtn');
+            const studentControlPanel = document.getElementById('studentControlPanel');
+            const teacherWelcomePanel = document.getElementById('teacherWelcomePanel');
+            const uploadCardTitle = document.getElementById('uploadCardTitle');
+            const uploadCardDesc = document.getElementById('uploadCardDesc');
+            const teacherEditSubjectBtn = document.getElementById('teacherEditSubjectBtn');
+
+            if (currentUserRole === 'teacher') {
+                btnText.innerText = 'Pensyarah';
+                btnIcon.innerText = '👨‍🏫';
+                navSubtitle.innerText = 'MOD PENSYARAH';
+                
+                // Paparkan panel kawalan pensyarah, sorok panel pelajar
+                addSubjectHeaderBtn.classList.remove('hidden');
+                addSubjectHeaderBtn.classList.add('flex');
+                studentControlPanel.classList.add('hidden');
+                teacherWelcomePanel.classList.remove('hidden');
+                if (teacherEditSubjectBtn) teacherEditSubjectBtn.classList.remove('hidden');
+
+                // Tukar status muat naik
+                uploadCardTitle.innerText = "Muat Naik Rujukan Akademik";
+                uploadCardDesc.innerText = "Sebagai pensyarah, anda mempunyai kuasa untuk memuat naik kertas peperiksaan, skema jawapan, nota ringkas, atau Course Outline rasmi.";
+                
+                // Tukar banner hero utama
+                document.getElementById('heroBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-mint-400 animate-pulse"></span> Mod Guru Diaktifkan`;
+                document.getElementById('heroTitle').innerText = "Arkib Pembelajaran Exampedia";
+                document.getElementById('heroDesc').innerText = "Gunakan kuasa pensyarah anda untuk menyusun silibus, memuat naik dokumen rujukan exam, serta membekalkan course outline terkini kepada pelajar kolej vokasional.";
+                
+                // Tambah butang "Tambah Kod Baru" jika carian kosong untuk pensyarah
+                document.getElementById('noResultBtn').innerText = "Tambah Subjek Baru";
+            } else {
+                btnText.innerText = 'Pelajar';
+                btnIcon.innerText = '🎓';
+                navSubtitle.innerText = `${studentProgram} KURSUS`;
+                
+                // Paparkan panel pemilihan pelajar, sorok panel pensyarah
+                addSubjectHeaderBtn.classList.add('hidden');
+                addSubjectHeaderBtn.classList.remove('flex');
+                studentControlPanel.classList.remove('hidden');
+                teacherWelcomePanel.classList.add('hidden');
+                if (teacherEditSubjectBtn) teacherEditSubjectBtn.classList.add('hidden');
+
+                // Tukar status muat naik rujukan bagi pelajar
+                uploadCardTitle.innerText = "Kongsi Fail Komuniti";
+                uploadCardDesc.innerText = "Menjumpai helaian past-year atau jawapan alternatif? Kongsikan fail anda bersama rakan sekelas yang lain secara tanpa nama.";
+
+                // Tukar banner hero utama
+                document.getElementById('heroBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-mint-400 animate-pulse"></span> Portal Pelajar • ${studentProgram}`;
+                document.getElementById('heroTitle').innerText = `Exampedia Rujukan ${studentProgram}`;
+                document.getElementById('heroDesc').innerText = "Wikipedia bank soalan khusus bagi pengajian KV anda. Cari kertas ujian sem lepas, muat turun skema jawapan, dan fahami modul rujukan di bawah.";
+
+                // Tukar arahan carian kosong untuk pelajar
+                document.getElementById('noResultBtn').innerText = "Minta Subjek Ditambah";
+            }
+
+            // Kemaskini tab pilihan semester pelajar
+            updateStudentProgramUI();
+            renderSubjects();
+        }
+
+        // TUKAR PROGRAM AKADEMIK PELAJAR (SVM / DVM)
+        function setStudentProgram(program) {
+            studentProgram = program;
+            localStorage.setItem('exampedia_student_program', program);
+            
+            // Selaraskan sari kata navbar
+            document.getElementById('navSubtitle').innerText = `${studentProgram} KURSUS`;
+
+            updateStudentProgramUI();
+            renderSubjects();
+            
+            showAlert('Program Dipilih', `Aliran pengajian ditukar ke ${program}`, 'success');
+        }
+
+        // PENGURUSAN SEMESTER & BANNER NOTIFIKASI KHAS (FYP / OJT)
+        function setStudentSemester(sem) {
+            studentSemester = sem;
+            localStorage.setItem('exampedia_student_semester', sem);
+
+            updateStudentProgramUI();
+            renderSubjects();
+        }
+
+        function updateStudentProgramUI() {
+            if (currentUserRole !== 'student') return;
+
+            // Kemaskini rupa butang program (DVM/SVM)
+            const btnSVM = document.getElementById('prog-SVM');
+            const btnDVM = document.getElementById('prog-DVM');
+
+            if (studentProgram === 'SVM') {
+                btnSVM.className = "px-4 py-1.5 rounded-lg text-xs font-extrabold bg-mint-600 text-white shadow-sm shadow-mint-600/10";
+                btnDVM.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200";
+            } else {
+                btnDVM.className = "px-4 py-1.5 rounded-lg text-xs font-extrabold bg-mint-600 text-white shadow-sm shadow-mint-600/10";
+                btnSVM.className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200";
+            }
+
+            // Kemaskini butang semester (1 hingga 4)
+            for (let i = 1; i <= 4; i++) {
+                const btnSem = document.getElementById(`sem-${i}`);
+                if (i === studentSemester) {
+                    btnSem.className = "px-4 py-3 rounded-2xl text-xs font-black text-center border-2 border-mint-600 text-mint-600 dark:border-mint-400 dark:text-mint-400 bg-mint-50/50 dark:bg-mint-950/20 shadow-sm";
+                } else {
+                    btnSem.className = "px-4 py-3 rounded-2xl text-xs font-bold text-center border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-white dark:bg-slate-850";
+                }
+            }
+
+            // KAWALAN BANNER KHAS DVM (FYP & OJT)
+            const dvmBanner = document.getElementById('dvmDynamicBanner');
+            const dvmEmoji = document.getElementById('dvmBannerEmoji');
+            const dvmTitle = document.getElementById('dvmBannerTitle');
+            const dvmDesc = document.getElementById('dvmBannerDesc');
+
+            if (studentProgram === 'DVM' && (studentSemester === 3 || studentSemester === 4)) {
+                dvmBanner.classList.remove('hidden');
+                
+                if (studentSemester === 3) {
+                    dvmBanner.className = "animate-fade-in p-4.5 rounded-2xl border border-mint-200/60 dark:border-mint-900/40 bg-mint-50/40 dark:bg-mint-950/20 flex items-start gap-3";
+                    dvmEmoji.innerText = "🚀";
+                    dvmTitle.innerText = "FASA PROJEK TAHUN AKHIR (FYP 1) BERMULA";
+                    dvmTitle.className = "font-extrabold text-xs tracking-wide uppercase text-mint-700 dark:text-mint-400";
+                    dvmDesc.innerText = "Pemberitahuan: Bagi pelajar Diploma Vokasional Malaysia Semester 3, anda kini secara rasminya memulakan fasa pembangunan cadangan projek (Proposal) bagi Projek Tahun Akhir (FYP 1). Pastikan anda mendapatkan bahan Course Outline / Nota berkaitan di bawah.";
+                } else if (studentSemester === 4) {
+                    dvmBanner.className = "animate-fade-in p-4.5 rounded-2xl border border-amber-150 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 flex items-start gap-3";
+                    dvmEmoji.innerText = "💼";
+                    dvmTitle.innerText = "FASA FYP 2 & PERSEDIAAN ON-THE-JOB TRAINING (OJT)";
+                    dvmTitle.className = "font-extrabold text-xs tracking-wide uppercase text-amber-700 dark:text-amber-400";
+                    dvmDesc.innerText = "Pemberitahuan Kritikal: Pelajar DVM Semester 4 akan terlibat dengan fasa akhir penyiapan Projek Tahun Akhir (FYP 2) dan wajib menyertai latihan industri 'On Job Training' (OJT) selama 5 bulan selepas peperiksaan akhir tamat. Semak nota persediaan temuduga OJT komuniti!";
+                }
+            } else {
+                dvmBanner.classList.add('hidden');
+            }
+        }
+
+        // Tunjuk & Tutup Seksyen Halaman
+        function showSection(sectionId) {
+            document.getElementById('section-home').classList.add('hidden');
+            document.getElementById('section-subject').classList.add('hidden');
+
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+
+            if (sectionId === 'home') {
+                activeSubjectId = null;
+                renderSubjects();
+            }
+        }
+
+        // Paparkan senarai subjek di muka depan
+        function renderSubjects() {
+            const grid = document.getElementById('subjectGrid');
+            const noResults = document.getElementById('noResults');
+            grid.innerHTML = '';
+
+            // Tapis berdasarkan peranan pengajian, semester, aliran dan carian semasa
+            let filtered = appSubjects;
+
+            // Jika peranan ialah Pelajar, secara automatik tapis mengikut SVM/DVM + Semester semasa
+            if (currentUserRole === 'student') {
+                filtered = appSubjects.filter(sub => sub.program === studentProgram && sub.semester === studentSemester);
+                
+                // Tukar teks tajuk grid bagi menggambarkan pengajian
+                document.getElementById('subjectGridTitle').innerText = `Subjek ${studentProgram} - Semester ${studentSemester}`;
+                document.getElementById('subjectGridSubtitle').innerText = `Modul yang ditawarkan untuk pengajian semester ${studentSemester} di Kolej Vokasional.`;
+            } else {
+                // Di bawah Mod Pensyarah, paparkan semua subjek rujukan secara keseluruhan
+                document.getElementById('subjectGridTitle').innerText = "Semua Kurikulum Vokasional (Mod Pensyarah)";
+                document.getElementById('subjectGridSubtitle').innerText = "Klik pada modul subjek bagi menyusun bahan rujukan pembelajaran.";
+            }
+
+            // Seterusnya tapis jika ada input carian (global/mobile)
+            if (currentSearchQuery.trim() !== '') {
+                const query = currentSearchQuery.toLowerCase().trim();
+                filtered = filtered.filter(sub => 
+                    sub.code.toLowerCase().includes(query) || 
+                    sub.name.toLowerCase().includes(query) ||
+                    (sub.desc && sub.desc.toLowerCase().includes(query))
+                );
+            }
+
+            // Tunjuk bilangan subjek terhasil
+            document.getElementById('subjekCount').innerText = `${filtered.length} Subjek`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+
+            filtered.forEach(sub => {
+                const countPapers = sub.files.filter(f => f.type === 'soalan').length;
+                const countAnswers = sub.files.filter(f => f.type === 'skema').length;
+                const countNotes = sub.files.filter(f => f.type === 'nota').length;
+                const countOutlines = sub.files.filter(f => f.type === 'outline').length;
+                const totalFiles = sub.files.length;
+
+                // Label Badge Aliran khas di dalam paparan pensyarah
+                const streamBadge = currentUserRole === 'teacher' ? `
+                    <span class="bg-mint-500/10 text-mint-600 dark:text-mint-400 px-2 py-0.5 rounded text-[9px] font-extrabold uppercase ml-1">
+                        ${sub.program} Sem ${sub.semester}
+                    </span>
+                ` : '';
+
+                // Tambahkan Butang Padam Subjek jika pengguna ialah Pensyarah
+                const deleteButtonHtml = currentUserRole === 'teacher' ? `
+                    <button onclick="event.stopPropagation(); requestDeleteSubject('${sub.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 rounded-xl transition-all shadow-sm" title="Padam Subjek">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                ` : '';
+
+                const cardHtml = `
+                    <div onclick="viewSubject('${sub.id}')" class="bg-white dark:bg-slate-850 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-mint-500 dark:hover:border-mint-400 shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between min-h-[190px]">
+                        <div class="space-y-3">
+                            <!-- Badge Kod Subjek -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="bg-mint-50 dark:bg-mint-950/50 text-mint-600 dark:text-mint-400 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider group-hover:bg-mint-600 group-hover:text-white transition-colors duration-300">
+                                        ${sub.code}
+                                    </span>
+                                    ${streamBadge}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 font-semibold flex items-center gap-1">
+                                        <i data-lucide="folder" class="w-3.5 h-3.5"></i>
+                                        ${totalFiles} Fail
+                                    </span>
+                                    ${deleteButtonHtml}
+                                </div>
+                            </div>
+                            
+                            <!-- Nama & Deskripsi -->
+                            <div class="space-y-1">
+                                <h3 class="font-extrabold text-base tracking-tight text-slate-900 dark:text-slate-100 group-hover:text-mint-600 dark:group-hover:text-mint-400 transition-colors">
+                                    ${sub.name}
+                                </h3>
+                                <p class="text-xs text-slate-400 dark:text-slate-500 line-clamp-2 leading-relaxed">
+                                    ${sub.desc || 'Tiada huraian rujukan disediakan untuk modul ini.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Stats Fail bawah kad -->
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 border-t border-slate-100 dark:border-slate-800/80 mt-4 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+                                ${countPapers} Soalan
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                                ${countAnswers} Skema
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                ${countNotes} Nota
+                            </span>
+                            ${countOutlines > 0 ? `
+                            <span class="flex items-center gap-1 text-mint-600 dark:text-mint-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-600 dark:bg-mint-400"></span>
+                                ${countOutlines} Outline
+                            </span>` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            // Kemaskini Ikon Baru dijana
+            lucide.createIcons();
+        }
+
+        // Tindakan butang apabila grid subjek kosong
+        function handleNoResultAction() {
+            if (currentUserRole === 'teacher') {
+                openAddSubjectModal();
+            } else {
+                showAlert('Diminta', 'Permintaan untuk menambah kod subjek telah dihantar kepada pentadbir sistem pensyarah KV.', 'success');
+            }
+        }
+
+        // Klik subjek untuk lihat senarai penuh fail
+        function viewSubject(subjectId) {
+            const sub = appSubjects.find(s => s.id === subjectId);
+            if (!sub) return;
+
+            activeSubjectId = subjectId;
+            activeCategoryTab = 'all';
+
+            document.getElementById('viewSubjectCode').innerText = sub.code;
+            document.getElementById('viewSubjectName').innerText = sub.name;
+            document.getElementById('viewSubjectDesc').innerText = sub.desc || 'Modul rujukan kurikulum vokasional komputer.';
+
+            // Reset Tab Visual
+            switchCategoryTab('all');
+            
+            showSection('subject');
+
+            // Set semula visibiliti butang edit berdasarkan peranan terkini
+            const teacherEditSubjectBtn = document.getElementById('teacherEditSubjectBtn');
+            if (currentUserRole === 'teacher') {
+                teacherEditSubjectBtn.classList.remove('hidden');
+                teacherEditSubjectBtn.classList.add('flex');
+            } else {
+                teacherEditSubjectBtn.classList.add('hidden');
+                teacherEditSubjectBtn.classList.remove('flex');
+            }
+        }
+
+        // Tukar tab kategori fail di halaman subjek
+        function switchCategoryTab(tab) {
+            activeCategoryTab = tab;
+
+            // Reset Gaya Butang Tab
+            const tabs = ['all', 'soalan', 'skema', 'nota', 'outline'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    if (t === tab) {
+                        btn.className = "px-4 py-2.5 text-sm font-bold border-b-2 border-mint-600 text-mint-600 dark:text-mint-400 dark:border-mint-400 transition-colors";
+                    } else {
+                        btn.className = "px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-100 transition-colors";
+                    }
+                }
+            });
+
+            renderFileList();
+        }
+
+        // Tampilkan senarai fail di bawah subjek aktif
+        function renderFileList() {
+            const sub = appSubjects.find(s => s.id === activeSubjectId);
+            const container = document.getElementById('fileListContainer');
+            container.innerHTML = '';
+
+            if (!sub) return;
+
+            // Tapis mengikut kategori tab terpilih
+            let filteredFiles = sub.files;
+            if (activeCategoryTab !== 'all') {
+                filteredFiles = sub.files.filter(f => f.type === activeCategoryTab);
+            }
+
+            // Kemaskini Kaunter Stats Header
+            document.getElementById('countPapers').innerText = sub.files.filter(f => f.type === 'soalan').length;
+            document.getElementById('countCheatsheets').innerText = sub.files.filter(f => f.type === 'nota').length;
+
+            if (filteredFiles.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-850 p-12 text-center rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                            <i data-lucide="file-warning" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="font-bold text-sm">Tiada Bahan Lagi</h4>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Masih tiada fail bagi kategori ini. Jadilah orang pertama berkongsi bahan pengajian di sini!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filteredFiles.forEach(file => {
+                // Sediakan warna ikon mengikut kategori
+                let iconColor = 'bg-mint-50 text-mint-600 dark:bg-mint-950 dark:text-mint-400';
+                let typeBadge = 'Soalan Peperiksaan';
+                let iconName = 'file-text';
+
+                if (file.type === 'skema') {
+                    iconColor = 'bg-teal-50 text-teal-600 dark:bg-teal-950 dark:text-teal-400';
+                    typeBadge = 'Skema Jawapan';
+                    iconName = 'check-circle';
+                } else if (file.type === 'nota') {
+                    iconColor = 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400';
+                    typeBadge = 'Nota / Cheat Sheet';
+                    iconName = 'bookmark';
+                } else if (file.type === 'outline') {
+                    iconColor = 'bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-400';
+                    typeBadge = 'Course Outline';
+                    iconName = 'map';
+                }
+
+                const fileItemHtml = `
+                    <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="p-3 rounded-xl ${iconColor} flex-shrink-0">
+                                <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[9px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded ${iconColor}">
+                                        ${typeBadge}
+                                    </span>
+                                    <span class="text-[9px] text-slate-400 font-semibold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                        Kohort: ${file.session}
+                                    </span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug">
+                                    ${file.title}
+                                </h4>
+                                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                                    <span>Oleh: <strong class="text-slate-500 dark:text-slate-300">${file.uploader}</strong></span>
+                                    <span>&bull;</span>
+                                    <span>Tarikh: ${file.date}</span>
+                                    <span>&bull;</span>
+                                    <span>Saiz: ${file.size}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Butang Tindakan Pratonton -->
+                        <div class="w-full sm:w-auto flex items-center justify-end gap-2 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800">
+                            <button onclick="previewFile('${file.id}')" class="flex-1 sm:flex-none flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                Lihat Fail
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', fileItemHtml);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Carian Subjek Berfungsi
+        function handleSearch(val) {
+            currentSearchQuery = val;
+            
+            // Segerakkan input carian Desktop & Mobile
+            document.getElementById('globalSearch').value = val;
+            document.getElementById('mobileSearch').value = val;
+
+            renderSubjects();
+        }
+
+        // MODAL KAWALAN: Tambah Subjek
+        function openAddSubjectModal() {
+            document.getElementById('addSubjectModal').classList.remove('hidden');
+            
+            // Set program & sem lalai padanan pilihan semasa pelajar untuk memudahkan pengisian
+            if (currentUserRole === 'student') {
+                document.getElementById('newSubjectProgram').value = studentProgram;
+                document.getElementById('newSubjectSemester').value = studentSemester.toString();
+            }
+        }
+
+        function closeAddSubjectModal() {
+            document.getElementById('addSubjectModal').classList.add('hidden');
+            // Kosongkan form
+            document.getElementById('newSubjectCode').value = '';
+            document.getElementById('newSubjectName').value = '';
+            document.getElementById('newSubjectDesc').value = '';
+        }
+
+        function submitNewSubject() {
+            const code = document.getElementById('newSubjectCode').value.toUpperCase().trim();
+            const name = document.getElementById('newSubjectName').value.trim();
+            const desc = document.getElementById('newSubjectDesc').value.trim();
+            const prog = document.getElementById('newSubjectProgram').value;
+            const sem = parseInt(document.getElementById('newSubjectSemester').value, 10);
+
+            if (!code || !name) {
+                showAlert('Amaran', 'Sila isi kod subjek dan nama subjek.', 'error');
+                return;
+            }
+
+            // Elakkan kod bertindih
+            if (appSubjects.some(s => s.code === code)) {
+                showAlert('Gagal', 'Kod subjek ini sudah pun didaftarkan!', 'error');
+                return;
+            }
+
+            const newSubject = {
+                id: `sub-${Date.now()}`,
+                code: code,
+                name: name,
+                program: prog,
+                semester: sem,
+                desc: desc || 'Tiada huraian tambahan disediakan.',
+                files: []
+            };
+
+            appSubjects.push(newSubject);
+            saveData();
+            
+            closeAddSubjectModal();
+            renderSubjects();
+            showAlert('Berjaya', `Subjek ${code} bagi aliran ${prog} Semester ${sem} berjaya didaftarkan!`, 'success');
+        }
+
+        // MODAL KAWALAN: Edit Subjek (Guru)
+        function openEditSubjectModal() {
+            const sub = appSubjects.find(s => s.id === activeSubjectId);
+            if (!sub) return;
+
+            document.getElementById('editSubjectCode').value = sub.code;
+            document.getElementById('editSubjectName').value = sub.name;
+            document.getElementById('editSubjectDesc').value = sub.desc || '';
+            document.getElementById('editSubjectProgram').value = sub.program;
+            document.getElementById('editSubjectSemester').value = sub.semester.toString();
+
+            document.getElementById('editSubjectModal').classList.remove('hidden');
+        }
+
+        function closeEditSubjectModal() {
+            document.getElementById('editSubjectModal').classList.add('hidden');
+        }
+
+        function submitEditSubject() {
+            const code = document.getElementById('editSubjectCode').value.toUpperCase().trim();
+            const name = document.getElementById('editSubjectName').value.trim();
+            const desc = document.getElementById('editSubjectDesc').value.trim();
+            const prog = document.getElementById('editSubjectProgram').value;
+            const sem = parseInt(document.getElementById('editSubjectSemester').value, 10);
+
+            if (!code || !name) {
+                showAlert('Amaran', 'Sila isi kod subjek dan nama subjek.', 'error');
+                return;
+            }
+
+            const subIndex = appSubjects.findIndex(s => s.id === activeSubjectId);
+            if (subIndex === -1) return;
+
+            // Pastikan jika kod ditukar, ia tidak berlanggar dengan subjek sedia ada yang lain
+            const duplicateCode = appSubjects.some((s, idx) => s.code === code && idx !== subIndex);
+            if (duplicateCode) {
+                showAlert('Gagal', 'Kod subjek baru ini sudah digunakan oleh modul lain!', 'error');
+                return;
+            }
+
+            // Kemaskini data subjek
+            appSubjects[subIndex].code = code;
+            appSubjects[subIndex].name = name;
+            appSubjects[subIndex].desc = desc;
+            appSubjects[subIndex].program = prog;
+            appSubjects[subIndex].semester = sem;
+
+            saveData();
+            closeEditSubjectModal();
+
+            // Kemaskini View semasa
+            document.getElementById('viewSubjectCode').innerText = code;
+            document.getElementById('viewSubjectName').innerText = name;
+            document.getElementById('viewSubjectDesc').innerText = desc || 'Modul rujukan kurikulum vokasional komputer.';
+
+            showAlert('Berjaya', 'Maklumat subjek berjaya dikemaskini!', 'success');
+        }
+
+        // SISTEM PENGESAHAN KUSTOM (Menggantikan confirm() pelayar)
+        function showCustomConfirm(title, message, callback, danger = true) {
+            document.getElementById('confirmModalTitle').innerText = title;
+            document.getElementById('confirmModalMessage').innerText = message;
+            confirmCallback = callback;
+
+            const confirmBtn = document.getElementById('confirmModalConfirmBtn');
+            if (danger) {
+                confirmBtn.className = "bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-rose-600/15 active:scale-95 transition-all";
+                confirmBtn.innerText = "Ya, Teruskan";
+            } else {
+                confirmBtn.className = "bg-mint-600 hover:bg-mint-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-mint-600/15 active:scale-95 transition-all";
+                confirmBtn.innerText = "Sahkan";
+            }
+
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeCustomConfirm(confirmed) {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            if (confirmed && confirmCallback) {
+                confirmCallback();
+            }
+            confirmCallback = null;
+        }
+
+        // Request Padam Subjek (Guru)
+        function requestDeleteSubject(subjectId) {
+            const sub = appSubjects.find(s => s.id === subjectId);
+            if (!sub) return;
+
+            showCustomConfirm(
+                "Padam Subjek?",
+                `Adakah anda pasti untuk memadam subjek ${sub.code} - ${sub.name}? Semua fail di bawahnya juga akan dipadamkan secara kekal.`,
+                () => {
+                    appSubjects = appSubjects.filter(s => s.id !== subjectId);
+                    saveData();
+                    renderSubjects();
+                    showAlert('Dihapus', `Subjek ${sub.code} telah dipadam sepenuhnya.`, 'success');
+                }
+            );
+        }
+
+        // DRAG & DROP & UPLOAD LOGIC
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('fileInput');
+
+            // Klik zon mencetuskan input file
+            if (dropzone) {
+                dropzone.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    handleSelectedFiles(e.target.files);
+                });
+
+                // Efek heret masuk zon
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropzone.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.add('border-mint-500', 'bg-mint-50/50', 'dark:bg-mint-950/25');
+                    }, false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropzone.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.remove('border-mint-500', 'bg-mint-50/50', 'dark:bg-mint-950/25');
+                    }, false);
+                });
+
+                dropzone.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    const files = dt.files;
+                    handleSelectedFiles(files);
+                });
+            }
+        }
+
+        function handleSelectedFiles(files) {
+            if (files.length === 0) return;
+
+            const file = files[0]; // ambil satu fail utama
+            selectedFileToUpload = file;
+
+            // Kemaskini UI zon muat naik
+            document.getElementById('dropzone-prompt').classList.add('hidden');
+            document.getElementById('dropzone-file-selected').classList.remove('hidden');
+
+            document.getElementById('selectedFileName').innerText = file.name;
+            
+            // Kira saiz fail kemas
+            const sizeInKb = (file.size / 1024).toFixed(1);
+            if (sizeInKb > 1024) {
+                document.getElementById('selectedFileSize').innerText = `${(sizeInKb / 1024).toFixed(2)} MB`;
+            } else {
+                document.getElementById('selectedFileSize').innerText = `${sizeInKb} KB`;
+            }
+
+            // Autolengkap tajuk fail untuk memudahkan pengguna
+            const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+            document.getElementById('uploadTitle').value = cleanName;
+        }
+
+        function cancelSelectedFile(e) {
+            if (e) e.stopPropagation(); // Elak trigger click zone
+            selectedFileToUpload = null;
+
+            document.getElementById('dropzone-prompt').classList.remove('hidden');
+            document.getElementById('dropzone-file-selected').classList.add('hidden');
+            document.getElementById('uploadTitle').value = '';
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Tindakan memuat naik fail baharu ke subjek aktif
+        function submitUpload() {
+            if (!activeSubjectId) return;
+
+            const title = document.getElementById('uploadTitle').value.trim();
+            const type = document.getElementById('uploadType').value;
+            const cohort = document.getElementById('uploadCohort').value.trim() || 'K2024';
+
+            if (!selectedFileToUpload) {
+                showAlert('Gagal', 'Sila pilih atau seret fail PDF/imej terlebih dahulu.', 'error');
+                return;
+            }
+
+            if (!title) {
+                showAlert('Gagal', 'Sila berikan tajuk rujukan dokumen.', 'error');
+                return;
+            }
+
+            const sub = appSubjects.find(s => s.id === activeSubjectId);
+            if (!sub) return;
+
+            // Identiti pengunggah mengikut peranan
+            const uploaderName = currentUserRole === 'teacher' ? 'Pensyarah_Modul' : 'Pelajar_Komuniti';
+
+            // Hasilkan kandungan simulasi untuk tontonan interaktif
+            let generatedSimContent = '';
+            if (type === 'soalan') {
+                generatedSimContent = `
+                    <div class="space-y-4 font-serif">
+                        <h5 class="font-bold underline uppercase">KERTAS PEPERIKSAAN KOMPUTER</h5>
+                        <p class="font-bold">Soalan 1 (Struktur Bahagian A)</p>
+                        <p class="italic text-slate-700 pl-4">Huraikan kaedah pengujian modul ini mengikut kurikulum vokasional baharu.</p>
+                        <p class="text-xs text-slate-400 pl-4">[Peruntukan Markah: 10 Markah]</p>
+                        <p class="font-bold mt-4">Soalan 2 (Amali/Praktikal)</p>
+                        <p class="italic text-slate-700 pl-4">Nyatakan langkah berjaga-jaga keselamatan semasa fasa pemasangan atau pengekodan berlaku.</p>
+                        <p class="text-xs text-slate-400 pl-4">[Peruntukan Markah: 15 Markah]</p>
+                    </div>
+                `;
+            } else if (type === 'skema') {
+                generatedSimContent = `
+                    <div class="space-y-4 font-serif text-slate-800">
+                        <h5 class="font-bold text-emerald-700 underline uppercase">CADANGAN SKEMA JAWAPAN</h5>
+                        <p class="font-bold">Skema Solusi 1</p>
+                        <div class="bg-emerald-50/50 p-3 rounded border border-emerald-100 text-xs leading-relaxed pl-4">
+                            Sistem penyelesaian perlulah dibina berperingkat dengan dokumentasi algoritma yang jitu, rajah litar/pseudokod yang sahih, serta disahkan oleh pentadbir makmal komputer.
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'outline') {
+                generatedSimContent = `
+                    <div class="space-y-4">
+                        <h5 class="font-bold text-mint-700 underline uppercase text-center">COURSE OUTLINE (RANGKA KURSUS)</h5>
+                        <div class="text-xs space-y-2">
+                            <p class="font-bold">Hasiltambahan Kursus (CLO):</p>
+                            <ul class="list-decimal pl-4 space-y-1">
+                                <li>Menerangkan konfigurasi asas subjek vokasional mengikut standard industri.</li>
+                                <li>Melakukan penyelesaian masalah kerosakan atau pengaturcaraan secara fizikal.</li>
+                                <li>Membentangkan hasil projek rujukan mengikut amalan terbaik profesional.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else {
+                generatedSimContent = `
+                    <div class="space-y-4">
+                        <h5 class="font-bold text-mint-700 underline uppercase text-center">NOTA PECUTAN PENGANJURAN</h5>
+                        <p class="text-xs leading-relaxed text-slate-600">
+                            Fokus rujukan pecutan akhir bagi peperiksaan ini menumpukan kepada kemahiran praktikal dalam makmal, langkah penyelesaian konseptual, dan hafalan teori standard industrial.
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Kira saiz fail dipaparkan
+            const sizeInKb = (selectedFileToUpload.size / 1024).toFixed(1);
+            const finalSize = sizeInKb > 1024 ? `${(sizeInKb / 1024).toFixed(2)} MB` : `${sizeInKb} KB`;
+
+            // Bina objek fail baharu
+            const newFile = {
+                id: `file-${sub.id}-${Date.now()}`,
+                title: title,
+                type: type,
+                session: cohort, // Simpan dalam parameter session (dipaparkan sebagai Kohort)
+                date: new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }),
+                uploader: uploaderName,
+                size: finalSize,
+                simContent: generatedSimContent
+            };
+
+            sub.files.unshift(newFile);
+            saveData();
+
+            // Selesai muat naik
+            cancelSelectedFile();
+            renderFileList();
+            showAlert('Berjaya', 'Bahan rujukan baharu berjaya disimpan ke dalam Exampedia!', 'success');
+        }
+
+        // PAPARAN PRATONTON DOKUMEN (SIMULATOR PDF)
+        function previewFile(fileId) {
+            const sub = appSubjects.find(s => s.id === activeSubjectId);
+            if (!sub) return;
+
+            const file = sub.files.find(f => f.id === fileId);
+            if (!file) return;
+
+            // Isikan butiran ke dalam Simulator Preview
+            document.getElementById('previewTitle').innerText = file.title;
+            document.getElementById('previewSubtitle').innerText = `Diunggah oleh ${file.uploader} pada ${file.date} (${file.size})`;
+            
+            document.getElementById('sheetSubject').innerText = `${sub.code}: ${sub.name}`;
+            document.getElementById('sheetCode').innerText = sub.code;
+            document.getElementById('sheetCohort').innerText = file.session.toUpperCase(); // Parameter session adalah Kohort
+            
+            let displayType = 'Kertas Soalan Akhir';
+            if (file.type === 'skema') displayType = 'Skema Jawapan Komuniti';
+            if (file.type === 'nota') displayType = 'Nota Rujukan';
+            if (file.type === 'outline') displayType = 'Course Outline Rasmi';
+            
+            document.getElementById('sheetType').innerText = displayType;
+            document.getElementById('sheetBodyContent').innerHTML = file.simContent || `<p class="text-center text-slate-400 my-8">Tiada pratonton kandungan bagi fail ini.</p>`;
+
+            // Setup download button simulasi
+            document.getElementById('downloadBtn').onclick = function() {
+                showAlert('Muat Turun', `Memulakan muat turun rujukan: ${file.title}`, 'success');
+            };
+
+            // Tunjukkan Modal
+            document.getElementById('filePreviewModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePreviewModal() {
+            document.getElementById('filePreviewModal').classList.add('hidden');
+        }
+
+        // TUKAR TEMA (LIGHT & DARK MODE)
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const body = document.body;
+            const isDark = body.classList.contains('dark');
+
+            if (isDark) {
+                body.classList.remove('dark');
+                html.classList.remove('dark');
+                document.getElementById('theme-icon-light').classList.add('hidden');
+                document.getElementById('theme-icon-dark').classList.remove('hidden');
+            } else {
+                body.classList.add('dark');
+                html.classList.add('dark');
+                document.getElementById('theme-icon-light').classList.remove('hidden');
+                document.getElementById('theme-icon-dark').classList.add('hidden');
+            }
+        }
+
+        // NOTIFIKASI TERSUAI (ALERT BOX)
+        function showAlert(title, message, status = 'success') {
+            const alertBox = document.getElementById('customAlert');
+            const alertMessage = document.getElementById('alertMessage');
+            const alertIcon = document.getElementById('alertIcon');
+
+            alertMessage.innerText = `${title}: ${message}`;
+
+            if (status === 'success') {
+                alertIcon.className = "p-1 bg-mint-500 text-white rounded-full flex items-center justify-center flex-shrink-0";
+                alertIcon.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i>`;
+            } else if (status === 'error') {
+                alertIcon.className = "p-1 bg-rose-500 text-white rounded-full flex items-center justify-center flex-shrink-0";
+                alertIcon.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4"></i>`;
+            }
+
+            alertBox.classList.remove('hidden');
+            // Animasi masuk
+            setTimeout(() => {
+                alertBox.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+
+            lucide.createIcons();
+
+            // Hilang automatik selepas 4 saat
+            setTimeout(() => {
+                alertBox.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => {
+                    alertBox.classList.add('hidden');
+                }, 300);
+            }, 4000);
+        }
+
+        // Request Sejarah Chat Dikosongkan (Ganti confirm())
+        function requestClearChatHistory() {
+            showCustomConfirm(
+                "Kosongkan Sembang?",
+                "Adakah anda pasti untuk memadam semua rekod perbualan anda bersama bot KPDman AI?",
+                () => {
+                    const body = document.getElementById('kpdmanChatBody');
+                    body.innerHTML = `
+                        <div class="flex items-start gap-2.5 max-w-[85%]">
+                            <div class="w-7 h-7 rounded-lg bg-mint-100 dark:bg-mint-950 text-mint-600 dark:text-mint-400 flex items-center justify-center flex-shrink-0 text-xs">
+                                🤖
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none border border-slate-200/60 dark:border-slate-700/50 text-xs shadow-sm leading-relaxed">
+                                Mesej dikosongkan. Saya sedia membantu dengan soalan baharu! Ada apa-apa yang mahu ditanyakan?
+                            </div>
+                        </div>
+                    `;
+                    showAlert('Padam', 'Sejarah sembang KPDman dikosongkan.', 'success');
+                }
+            );
+        }
+
+        // PADAM SEMUA MEMORY STATE & SET BALIK DEFAULT UNTUK TESTING (Ganti confirm())
+        function requestDemoReset() {
+            showCustomConfirm(
+                "Set Semula Data?",
+                "Adakah anda ingin menetapkan semula data Exampedia kepada tetapan contoh asal? Semua subjek dan fail baru anda akan dipadam.",
+                () => {
+                    localStorage.removeItem('exampedia_data');
+                    localStorage.removeItem('exampedia_role');
+                    localStorage.removeItem('exampedia_student_program');
+                    localStorage.removeItem('exampedia_student_semester');
+                    
+                    appSubjects = [...DEFAULT_SUBJECTS];
+                    currentUserRole = 'student';
+                    studentProgram = 'DVM';
+                    studentSemester = 1;
+                    activeSubjectId = null;
+
+                    applyRoleUI();
+                    showSection('home');
+                    showAlert('Set Semula', 'Sistem berjaya dikembalikan kepada tetapan asal!', 'success');
+                }
+            );
+        }
+
+        // ================= KPDman AI CHATBOT LOGIC =================
+
+        // Buka / Tutup tetingkap sembang KPDman
+        function toggleKpdmanChat() {
+            const windowEl = document.getElementById('kpdmanChatWindow');
+            const fabIcon = document.getElementById('kpdmanFabIcon');
+
+            if (windowEl.classList.contains('hidden')) {
+                windowEl.classList.remove('hidden');
+                // Beri sedikit sela untuk transition CSS opacity
+                setTimeout(() => {
+                    windowEl.classList.remove('translate-y-4', 'opacity-0');
+                }, 50);
+                fabIcon.setAttribute('data-lucide', 'message-circle-off');
+            } else {
+                windowEl.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => {
+                    windowEl.classList.add('hidden');
+                }, 300);
+                fabIcon.setAttribute('data-lucide', 'message-square');
+            }
+            lucide.createIcons();
+        }
+
+        // Proses Menghantar Mesej Pelajar
+        function handleKpdmanSend(event) {
+            if (event) event.preventDefault();
+
+            const inputEl = document.getElementById('kpdmanInput');
+            const text = inputEl.value.trim();
+
+            if (!text) return;
+
+            // Masukkan mesej pelajar ke skrin
+            appendMessage(text, 'user');
+            inputEl.value = '';
+
+            // Tunjukkan indikator sedang menaip
+            const indicator = document.getElementById('kpdmanTypingIndicator');
+            indicator.classList.remove('hidden');
+            scrollToBottom();
+
+            // Simulasi "AI" menjawab selepas 1.2 saat
+            setTimeout(() => {
+                const response = getKpdmanResponse(text);
+                indicator.classList.add('hidden');
+                appendMessage(response, 'bot');
+            }, 1200);
+        }
+
+        // Hantar soalan cepat menerusi cip butang cadangan
+        function askKpdmanQuick(questionText) {
+            appendMessage(questionText, 'user');
+            
+            const indicator = document.getElementById('kpdmanTypingIndicator');
+            indicator.classList.remove('hidden');
+            scrollToBottom();
+
+            setTimeout(() => {
+                const response = getKpdmanResponse(questionText);
+                indicator.classList.add('hidden');
+                appendMessage(response, 'bot');
+            }, 1000);
+        }
+
+        // Cetak gelembung mesej ke skrin sembang
+        function appendMessage(text, sender) {
+            const body = document.getElementById('kpdmanChatBody');
+            let bubbleHtml = '';
+
+            if (sender === 'user') {
+                bubbleHtml = `
+                    <div class="flex items-start gap-2.5 max-w-[85%] ml-auto justify-end">
+                        <div class="bg-mint-600 text-white p-3 rounded-2xl rounded-tr-none text-xs shadow-sm leading-relaxed">
+                            ${text}
+                        </div>
+                        <div class="w-7 h-7 rounded-lg bg-mint-500 text-white flex items-center justify-center flex-shrink-0 text-xs font-extrabold">
+                            ME
+                        </div>
+                    </div>
+                `;
+            } else {
+                bubbleHtml = `
+                    <div class="flex items-start gap-2.5 max-w-[85%]">
+                        <div class="w-7 h-7 rounded-lg bg-mint-100 dark:bg-mint-950 text-mint-600 dark:text-mint-400 flex items-center justify-center flex-shrink-0 text-xs">
+                            🤖
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none border border-slate-200/60 dark:border-slate-700/50 text-xs shadow-sm leading-relaxed text-slate-850 dark:text-slate-100">
+                            ${text}
+                        </div>
+                    </div>
+                `;
+            }
+
+            body.insertAdjacentHTML('beforeend', bubbleHtml);
+            scrollToBottom();
+        }
+
+        // Skrol ke bahagian paling bawah sembang
+        function scrollToBottom() {
+            const body = document.getElementById('kpdmanChatBody');
+            body.scrollTop = body.scrollHeight;
+        }
+
+        // Pangkalan Pengetahuan Tempatan (Local Knowledge Base) KPDman
+        function getKpdmanResponse(input) {
+            const query = input.toLowerCase();
+
+            // JAWAPAN UNTUK FYP
+            if (query.includes('fyp') || query.includes('projek tahun akhir') || query.includes('final year project')) {
+                return `<strong>Mengenai Projek Tahun Akhir (FYP):</strong><br><br>
+                        Bagi pelajar <strong>DVM Semester 3</strong>, anda akan bermula dengan <strong>FYP 1</strong> (fasa penyediaan kertas cadangan / proposal & pembentangan slaid).<br><br>
+                        Seterusnya pada <strong>DVM Semester 4</strong>, anda akan membina sistem penuh (coding/hardware) dalam <strong>FYP 2</strong>.<br><br>
+                        💡 <em>Tips KPDman:</em> Pastikan tajuk projek anda selari dengan modul teknologi komputer (contohnya: sistem IoT makmal, web tempahan dewan, atau aplikasi pengesanan ralat). Sila rujuk folder <strong>Course Outline</strong> untuk kriteria penilaian!`;
+            }
+
+            // JAWAPAN UNTUK OJT
+            if (query.includes('ojt') || query.includes('on job training') || query.includes('industri') || query.includes('praktikal')) {
+                return `<strong>Mengenai On-the-Job Training (OJT):</strong><br><br>
+                        Latihan industri (OJT) wajib diambil oleh pelajar <strong>DVM Semester 4</strong> selama <strong>5 bulan</strong> selepas menduduki kertas penilaian akhir.<br><br>
+                        Syarikat OJT perlulah bersesuaian dengan bidang IT/Komputer (contoh: bahagian rangkaian komputer, syarikat pembangunan web, atau sokongan teknikal perkakasan).<br><br>
+                        💡 <em>Nasihat KPDman:</em> Kemas kini resume anda di Exampedia dan mula memohon sekurang-kurangnya 3 bulan lebih awal!`;
+            }
+
+            // JAWAPAN UNTUK TIPS EXAM
+            if (query.includes('tips') || query.includes('skor') || query.includes('lulus') || query.includes('exam')) {
+                return `<strong>Formula Lulus Cemerlang SVM/DVM Komputer:</strong><br><br>
+                        1. <strong>Ulang kaji Kertas Past-Year:</strong> Majoriti struktur soalan penilaian akhir mengikut format corak semester sebelumnya.<br>
+                        2. <strong>Skema Jawapan Komuniti:</strong> Semak jawapan cadangan berstatus "Skor A" dalam Exampedia bagi menguasai markah struktur.<br>
+                        3. <strong>Kuasai Praktikal:</strong> Tugasan amali menyumbang peratusan markah yang tinggi dalam sistem modular KV.<br><br>
+                        Gunakan penapis subjek di halaman utama untuk mencari rujukan spesifik.`;
+            }
+
+            // JAWAPAN PERBEZAAN SVM / DVM
+            if (query.includes('beza svm') || query.includes('svm dan dvm') || query.includes('aliran') || query.includes('sijil') || query.includes('diploma')) {
+                return `<strong>Sijil Vokasional Malaysia (SVM) vs Diploma Vokasional Malaysia (DVM):</strong><br><br>
+                        • <strong>SVM (Semester 1 - 4):</strong> Memfokuskan kepada kemahiran asas teknikal makmal komputer, pemasangan rangkaian (network cabling), dan konfigurasi perkakasan fizikal.<br><br>
+                        • <strong>DVM (Semester 1 - 4):</strong> Mengandungi silibus diploma yang lebih mendalam seperti pengaturcaraan OOP (Java/Web), pengurusan pangkalan data SQL, penyuntingan kod canggih, Projek Tahun Akhir (FYP), dan diakhiri dengan OJT (Latihan Industri).`;
+            }
+
+            // RESPOS KOD SUBJEK SPESIFIK
+            if (query.includes('dfc2013') || query.includes('web')) {
+                return `<strong>DFC2013 (Pembangunan Laman Web):</strong><br><br>
+                        Modul ini mengajar asas pembinaan frontend menggunakan HTML, CSS, dan JavaScript.<br><br>
+                        🔥 <em>Topik Hangat Exam:</em> Sintaks borang pendaftaran <code class="bg-slate-105 p-1 text-xs font-mono">&lt;form&gt;</code>, reka bentuk responsif flexbox, dan fungsi asas JavaScript DOM. Semak fail rujukan subjek ini di halaman utama!`;
+            }
+
+            if (query.includes('dft3023') || query.includes('sql') || query.includes('database')) {
+                return `<strong>DFT3023 (Pangkalan Data & SQL):</strong><br><br>
+                        Subjek kritikal mengenai reka bentuk RDBMS dan arahan manipulasi MySQL.<br><br>
+                        🔥 <em>Topik Hangat Exam:</em> Peraturan Normalisasi (1NF, 2NF, 3NF), melukis gambar rajah ERD, dan menulis arahan SQL <code class="bg-slate-105 p-1 text-xs font-mono">SELECT JOIN</code>. Anda boleh melihat skema jawapan SQL di Exampedia sekarang!`;
+            }
+
+            // SALUTATIONS ATAU UMUM
+            if (query.includes('hello') || query.includes('hai') || query.includes('assalamualaikum') || query.includes('salam')) {
+                return `Hai! Saya KPDman. Saya sedia membimbing anda hari ini. Sila tanya apa-apa sahaja mengenai SVM, DVM, FYP, atau OJT!`;
+            }
+
+            if (query.includes('terima kasih') || query.includes('tq') || query.includes('thanks')) {
+                return `Sama-sama! Usaha tangga kejayaan. Semoga anda mendapat keputusan cemerlang (PNGK 4.00) dalam peperiksaan ini! 🚀`;
+            }
+
+            // JAWAPAN DEFAULT (FALLBACK)
+            return `Soalan yang menarik! Sebagai pembimbing digital, saya mencadangkan anda merujuk kertas peperiksaan lepas atau fail <strong>Course Outline</strong> bagi subjek berkaitan untuk silibus rasmi.<br><br>
+                    Anda juga boleh menapis mengikut <strong>SVM atau DVM</strong> di bahagian atas untuk mencari modul komputer yang bersesuaian dengan soalan anda!`;
+        }
+    </script>
+</body>
+</html>
